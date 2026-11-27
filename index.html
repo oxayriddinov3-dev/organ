@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d1b">
+<title>Dasturlashni O‘rgan — Ultra Pro Studio</title>
+<style>
+:root{
+  --bg:#080d1b;
+  --surface:rgba(15,23,42,0.82);
+  --surface2:rgba(24,36,61,0.88);
+  --line:rgba(76,102,156,0.42);
+  --txt:#eef3ff;
+  --muted:#a6b6d4;
+  --a:#7c91ff;
+  --b:#37d6b0;
+  --shadow:0 18px 50px rgba(0,0,0,0.5);
+  --bg-image:radial-gradient(900px 500px at 5% -10%,#263b70 0,transparent 60%),radial-gradient(700px 450px at 95% 10%,#154745 0,transparent 55%);
+  --bg-dim:0.42;
+  --bg-blur:0px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background-color:var(--bg);
+  color:var(--txt);
+  font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+  min-height:100vh;
+  position:relative;
+  overflow-x:hidden;
+}
+.bg-layer{
+  position:fixed;inset:-24px;z-index:-3;
+  background-image:var(--bg-image);
+  background-size:cover;background-position:center;background-repeat:no-repeat;
+  filter:blur(var(--bg-blur));
+  transition:background-image .4s ease, filter .2s ease;
+}
+#starCanvas{
+  position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:0;transition:opacity .4s ease;
+}
+.bg-overlay{
+  position:fixed;inset:0;z-index:-1;
+  background:rgba(5,9,20,var(--bg-dim));
+  pointer-events:none;
+  transition:background .2s ease;
+}
+a{color:inherit}
+button,input,select,textarea{font:inherit}
+button{
+  cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font-weight:700;
+  background:linear-gradient(135deg,var(--a),#596ee8);color:white;
+  box-shadow:0 7px 20px rgba(82,104,229,0.28);transition:.2s;
+}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.ghost{background:var(--surface2);border:1px solid var(--line);box-shadow:none;backdrop-filter:blur(10px)}
+.green{background:linear-gradient(135deg,#38d7ae,#1da98b);color:#04211b;box-shadow:0 7px 20px rgba(55,214,176,0.25)}
+.gold{background:linear-gradient(135deg,#fbbf24,#d97706);color:#1f1100;box-shadow:0 7px 20px rgba(245,158,11,0.28)}
+.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.wrap{width:min(1180px,calc(100% - 32px));margin:auto}
+
+header{
+  position:sticky;top:0;z-index:20;
+  background:rgba(8,13,27,0.82);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);
+}
+nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font-size:20px;font-weight:900;letter-spacing:-.5px;text-decoration:none;display:flex;align-items:center;gap:6px}
+.logo i{font-style:normal;color:var(--b)}
+.links{display:flex;gap:18px}
+.links a{text-decoration:none;color:var(--muted);font-weight:600;font-size:14px;transition:.2s}
+.links a:hover{color:white}
+.navright{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.navright select,.navright input{
+  max-width:110px;background:var(--surface);color:var(--txt);
+  border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:13px;
+}
+
+.hero{padding:60px 0 40px;display:grid;grid-template-columns:1.2fr .85fr;gap:30px;align-items:center}
+.kicker{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--b);font-weight:800}
+.hero h1{font-size:clamp(36px,5.5vw,64px);line-height:1.05;letter-spacing:-2px;margin:14px 0}
+.grad{background:linear-gradient(90deg,#8ea0ff,#45e0bd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:17px;max-width:620px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+
+.hero-box,.panel,.course,.lesson{
+  background:var(--surface);backdrop-filter:blur(16px);
+  border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+}
+.hero-box{padding:24px}
+.box-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.live{font-size:11px;color:var(--b);background:rgba(18,61,55,0.9);padding:5px 10px;border-radius:20px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{background:rgba(10,17,34,0.75);border:1px solid var(--line);border-radius:15px;padding:14px}
+.stat b{display:block;font-size:23px}
+.stat span{color:var(--muted);font-size:12px}
+.xp-bar{height:8px;background:rgba(255,255,255,0.1);border-radius:99px;overflow:hidden;margin-top:14px}
+.xp-fill{height:100%;width:15%;background:linear-gradient(90deg,var(--a),var(--b));transition:width .4s ease}
+
+section{scroll-margin-top:88px}
+.section{padding:32px 0}
+.section-top{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:20px;flex-wrap:wrap}
+.section h2{font-size:28px;letter-spacing:-.6px;margin:4px 0}
+.sub{color:var(--muted);margin:0}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.course{padding:20px;transition:.25s;cursor:pointer}
+.course:hover{transform:translateY(-4px);border-color:var(--a)}
+.course .ico{font-size:30px}
+.course h3{margin:9px 0 4px}
+.course p{margin:0;color:var(--muted);min-height:46px}
+.course-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.pill{font-size:11px;padding:4px 10px;border-radius:20px;background:rgba(21,58,57,0.85);color:#65e5c4;font-weight:600}
+.small{font-size:12px;color:var(--muted)}
+
+/* Video tablar */
+.v-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.v-tab.active{background:linear-gradient(135deg,#38d7ae,#1da98b);color:#04211b;border-color:transparent}
+.v-tab.sariq-active{background:linear-gradient(135deg,#fbbf24,#d97706);color:#1f1100;border-color:transparent}
+.video-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.lesson{overflow:hidden;display:flex;flex-direction:column}
+.lesson iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#050914}
+.lesson-info{padding:16px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.lesson-info h3{margin:0 0 4px;font-size:16.5px}
+.lesson-info p{margin:0 0 12px;color:var(--muted);font-size:13.5px}
+.lesson-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lesson-info a{color:#aebcff;font-weight:700;text-decoration:none;font-size:13.5px}
+.badge-uz{font-size:11px;padding:3px 8px;border-radius:8px;background:rgba(55,214,176,0.16);color:#37d6b0;font-weight:700}
+.badge-sariq{font-size:11px;padding:3px 8px;border-radius:8px;background:rgba(251,191,36,0.18);color:#fbbf24;font-weight:700}
+
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{padding:18px}
+.editorbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.editorbar select{background:rgba(11,19,37,0.9);color:white;border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+.editor{
+  width:100%;min-height:310px;resize:vertical;
+  background:rgba(7,12,23,0.94);color:#dce8ff;
+  border:1px solid var(--line);border-radius:13px;padding:15px;
+  font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;
+}
+.preview{width:100%;height:260px;border:0;border-radius:13px;background:white}
+.console-box{
+  margin-top:10px;background:#050914;border:1px solid var(--line);
+  border-radius:12px;padding:10px 12px;height:110px;overflow-y:auto;
+  font:12px/1.5 ui-monospace,monospace;color:#7ee787;
+}
+.console-head{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:4px}
+
+.quiz-box{display:flex;flex-direction:column;gap:14px}
+.quiz-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.opt-label{
+  display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;
+  background:rgba(10,17,34,0.7);border:1px solid var(--line);cursor:pointer;transition:.2s;
+}
+.opt-label:hover{border-color:var(--a)}
+.quiz-result{color:var(--b);font-weight:700;margin:0}
+
+.extra-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.notes-area{
+  width:100%;min-height:170px;background:rgba(7,12,23,0.85);color:#eef3ff;
+  border:1px solid var(--line);border-radius:13px;padding:13px;resize:vertical;
+}
+.cert-preview{
+  background:linear-gradient(135deg,#0f172a,#1e293b);
+  border:2px solid #fbbf24;border-radius:16px;padding:20px;text-align:center;
+}
+.cert-preview h3{color:#fbbf24;margin:4px 0;letter-spacing:1px;text-transform:uppercase;font-size:16px}
+.cert-name{font-size:24px;font-weight:900;color:white;margin:10px 0;border-bottom:1px dashed rgba(251,191,36,0.5);display:inline-block;padding:0 18px 4px}
+
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);text-align:center;margin-top:35px;background:rgba(8,13,27,0.65);backdrop-filter:blur(10px)}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);display:none;place-items:center;z-index:40;padding:16px}
+.modal.open{display:grid}
+.modal-card{
+  width:min(560px,100%);max-height:90vh;overflow-y:auto;
+  padding:24px;background:#10192e;border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 24px 60px rgba(0,0,0,0.65);
+}
+.modal-card input[type="text"],.modal-card input[type="url"]{
+  width:100%;padding:11px 13px;border-radius:10px;
+  border:1px solid var(--line);background:#080f20;color:white;margin:6px 0 12px;
+}
+.bg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.bg-preset{
+  height:64px;border-radius:11px;border:2px solid var(--line);
+  cursor:pointer;display:flex;align-items:end;padding:5px 7px;font-size:10.5px;font-weight:700;
+  text-shadow:0 1px 4px #000;background-size:cover;background-position:center;
+}
+.bg-preset.active{border-color:var(--b);box-shadow:0 0 0 2px rgba(55,214,176,0.35)}
+.slider-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.slider-box{background:#080f20;padding:10px 12px;border-radius:12px;border:1px solid var(--line)}
+.slider-box label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.slider-box input[type="range"]{width:100%;accent-color:var(--b)}
+.upload-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  width:100%;padding:10px;border-radius:11px;border:1px dashed var(--a);
+  background:rgba(124,145,255,0.1);color:#c5d0ff;cursor:pointer;font-weight:600;margin-top:4px;
+}
+.code-snippet{
+  background:#070c17;border:1px solid var(--line);border-radius:12px;
+  padding:12px;font:12.5px/1.5 ui-monospace,monospace;color:#9ee7d5;
+  overflow-x:auto;white-space:pre-wrap;margin:10px 0;
+}
+
+@media(max-width:860px){
+  .hero,.tools,.extra-grid{grid-template-columns:1fr}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .links{display:none}
+  .bg-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+  .wrap{width:calc(100% - 24px)}
+  nav{height:64px}
+  .navright input{display:none}
+  .cards,.video-grid,.slider-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="bg-layer" id="bgLayer"></div>
+<canvas id="starCanvas"></canvas>
+<div class="bg-overlay"></div>
+
+<header>
+  <nav class="wrap">
+    <a class="logo" href="#">Dasturlashni <i>O‘rgan.</i></a>
+    <div class="links">
+      <a href="#courses" data-i="navCourses">Kurslar</a>
+      <a href="#videos" data-i="navVideos">Video darslar</a>
+      <a href="#lab" data-i="navLab">Kod laboratoriyasi</a>
+      <a href="#quiz" data-i="navQuiz">Test</a>
+      <a href="#workspace" data-i="navExtra">Sertifikat & Qaydlar</a>
+    </div>
+    <div class="navright">
+      <button class="ghost sm" onclick="openBgModal()" title="Orqa fonni o‘zgartirish">🎨 <span data-i="bgBtn">Fon</span></button>
+      <input id="userName" placeholder="Ismingiz" readonly onclick="openLogin()" style="cursor:pointer">
+      <button class="ghost sm" onclick="openLogin()" id="loginBtn" data-i="login">Kirish</button>
+      <select id="language" onchange="changeLanguage()" aria-label="Language">
+        <option value="uz">UZ</option>
+        <option value="en">EN</option>
+        <option value="ru">RU</option>
+      </select>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="kicker" data-i="kicker">Noldan professional darajagacha</div>
+      <h1 data-i="heroTitle">G‘oyangizni <span class="grad">kodga</span> aylantiring.</h1>
+      <p class="lead" data-i="heroText">Dasturlashni Sariq dev va o‘zbek/ingliz tilidagi video darslar orqali bosqichma-bosqich o‘rganing. Jonli kod konsoli, testlar va sertifikat — barchasi bir joyda.</p>
+      <div class="actions">
+        <a href="#courses"><button data-i="start">O‘rganishni boshlash →</button></a>
+        <a href="#videos"><button class="gold" onclick="renderVideos('sariq')">🟡 Sariq Dev darslari</button></a>
+        <button class="ghost" onclick="openBgModal()">🖼️ <span data-i="changeBg">Fon tanlash</span></button>
+      </div>
+    </div>
+
+    <div class="hero-box">
+      <div class="box-head">
+        <b data-i="dashboard">O‘quv paneli</b>
+        <span class="live" id="levelBadge">LVL 1 · 15 XP</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>6</b><span data-i="statCourses">Yo‘nalish</span></div>
+        <div class="stat"><b>17</b><span data-i="statVideos">Video dars (Sariq Dev + UZ/EN)</span></div>
+        <div class="stat"><b id="quizScoreStat">0/5</b><span data-i="statQuiz">Test natijasi</span></div>
+        <div class="stat"><b>PRO</b><span data-i="statPractice">Konsol + Sertifikat</span></div>
+      </div>
+      <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+      <p class="sub" id="welcome" style="margin-top:14px">Har kuni ozgina o‘rganing — natija albatta bo‘ladi.</p>
+    </div>
+  </section>
+
+  <section class="section" id="courses">
+    <div class="section-top">
+      <div>
+        <div class="kicker" data-i="path">O‘quv yo‘nalishlari</div>
+        <h2 data-i="coursesTitle">Kursni tanlang (bosing)</h2>
+        <p class="sub" data-i="coursesSub">Istalgan yo‘nalish ustiga bosing — dars rejasi va tayyor kod ochiladi.</p>
+      </div>
+    </div>
+    <div class="cards" id="courseGrid"></div>
+  </section>
+
+  <section class="section" id="videos">
+    <div class="section-top">
+      <div>
+        <div class="kicker" data-i="watch">Ko‘rib, takrorlab o‘rganing</div>
+        <h2 data-i="videosTitle">Video darslar (Sariq Dev & O‘zbekcha)</h2>
+        <p class="sub" data-i="videosSub">Sariq dev Python darslari yoki boshqa o‘zbek/ingliz darslarini tanlang.</p>
+      </div>
+      <div class="v-tabs">
+        <button class="ghost sm v-tab sariq-active" id="tabSariq" onclick="renderVideos('sariq')">🟡 Sariq Dev (6)</button>
+        <button class="ghost sm v-tab" id="tabUz" onclick="renderVideos('uz')">🇺🇿 O‘zbekcha (12)</button>
+        <button class="ghost sm v-tab" id="tabEn" onclick="renderVideos('en')">🌍 Inglizcha (5)</button>
+        <button class="ghost sm v-tab" id="tabAll" onclick="renderVideos('all')">Barchasi (17)</button>
+      </div>
+    </div>
+    <div class="video-grid" id="videoGrid"></div>
+  </section>
+
+  <section class="section" id="lab">
+    <div class="section-top">
+      <div>
+        <div class="kicker" data-i="practiceKicker">O‘zingiz sinab ko‘ring</div>
+        <h2 data-i="labTitle">Kod laboratoriyasi & Konsol</h2>
+        <p class="sub" data-i="labSub">HTML, CSS va JavaScript yozing — natija va console.log() pastda ko‘rinadi.</p>
+      </div>
+      <label class="small" style="display:flex;align-items:center;gap:6px;cursor:pointer">
+        <input type="checkbox" id="autoRun" checked> <span data-i="autoRun">Avto-ishga tushirish</span>
+      </label>
+    </div>
+    <div class="tools">
+      <div class="panel">
+        <div class="editorbar">
+          <b data-i="codeEditor">Kod muharriri</b>
+          <select id="example" onchange="loadExample()">
+            <option value="starter">HTML + Console namuna</option>
+            <option value="card">Profil kartasi</option>
+            <option value="button">Neon tugma</option>
+            <option value="calc">Mini kalkulyator</option>
+            <option value="loop">JS Sikl (Console)</option>
+          </select>
+        </div>
+        <textarea class="editor" id="code" spellcheck="false" aria-label="Code editor" oninput="if(document.getElementById('autoRun').checked)runCode()"></textarea>
+        <div class="actions" style="margin-top:12px">
+          <button onclick="runCode()" class="green sm" data-i="run">▶ Ishga tushirish</button>
+          <button class="ghost sm" onclick="copyCode()" data-i="copy">📋 Nusxalash</button>
+          <button class="ghost sm" onclick="downloadCode()" data-i="download">⬇ Yuklab olish</button>
+          <button class="ghost sm" onclick="loadExample()" data-i="reset">Tiklash</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="editorbar">
+          <b data-i="preview">Natija oynasi</b>
+          <span class="small">HTML / CSS / JS Live</span>
+        </div>
+        <iframe class="preview" id="output" title="Code output" sandbox="allow-scripts allow-modals"></iframe>
+        <div class="console-box">
+          <div class="console-head">
+            <span>⌨️ JavaScript Console</span>
+            <span style="cursor:pointer;color:#aebcff" onclick="document.getElementById('consoleOut').innerHTML=''">Tozalash</span>
+          </div>
+          <div id="consoleOut"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-top">
+      <div>
+        <div class="kicker" data-i="check">Bilimingizni tekshiring</div>
+        <h2 data-i="quizTitle">Interaktiv test (5 savol)</h2>
+      </div>
+      <span class="pill" id="quizCounter">Savol 1 / 5</span>
+    </div>
+    <div class="panel quiz-box">
+      <b id="qText" style="font-size:17px"></b>
+      <div class="quiz-opts" id="qOpts"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <p id="quizResult" class="quiz-result" aria-live="polite"></p>
+        <div style="display:flex;gap:8px">
+          <button class="ghost sm" onclick="nextQuestion()" id="nextQBtn" style="display:none" data-i="nextQ">Keyingi savol →</button>
+          <button onclick="checkAnswer()" id="checkQBtn" data-i="checkBtn">Javobni tekshirish</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="workspace">
+    <div class="section-top">
+      <div>
+        <div class="kicker">Shaxsiy kabinet</div>
+        <h2>Qaydlar daftari & Sertifikat</h2>
+        <p class="sub">O‘rgangan teglaringizni yozib boring va kurs sertifikatini yuklab oling.</p>
+      </div>
+    </div>
+    <div class="extra-grid">
+      <div class="panel">
+        <div class="editorbar">
+          <b>📝 Mening qaydlarim (Avto-saqlanadi)</b>
+          <span class="small" id="noteSavedStatus">Saqlandi ✓</span>
+        </div>
+        <textarea class="notes-area" id="userNotes" placeholder="Masalan: <h1> — eng katta sarlavha, print('Salom') — Python’da ekranga chiqarish..." oninput="saveNotes()"></textarea>
+      </div>
+      <div class="panel">
+        <div class="editorbar">
+          <b>🏆 Kurs Sertifikati</b>
+          <span class="small">PNG formatda yuklash</span>
+        </div>
+        <div class="cert-preview">
+          <div style="font-size:11px;color:#94a3b8;letter-spacing:2px">DASTURLASHNI O‘RGAN PRO</div>
+          <h3>Muvaffaqiyat Sertifikati</h3>
+          <div class="cert-name" id="certUserName">Talaba</div>
+          <p class="small" style="margin:6px 0 14px">Python, HTML5, CSS3 va JavaScript asoslari bo‘yicha amaliy kursni muvaffaqiyatli tamomlagani uchun berildi.</p>
+          <button class="gold sm" onclick="downloadCertificate()">⬇ Sertifikatni yuklab olish (PNG)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">© 2026 Dasturlashni O‘rgan PRO · <span data-i="footer">Bilim — kelajak sari eng yaxshi sarmoya.</span></div>
+</footer>
+
+<!-- Profil Modali -->
+<div class="modal" id="loginModal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h2 style="margin-top:0" data-i="loginTitle">Profilga kirish</h2>
+    <p class="sub" data-i="loginSub">Ismingizni kiriting — u sertifikat va o‘quv panelida ko‘rinadi.</p>
+    <input type="text" id="modalName" placeholder="Ismingiz va familiyangiz">
+    <div class="actions">
+      <button onclick="saveLogin()" data-i="save">Saqlash</button>
+      <button class="ghost" onclick="closeModal('loginModal')" data-i="cancel">Bekor qilish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Orqa Fon Studiyasi Modali -->
+<div class="modal" id="bgModal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0">🎨 <span data-i="bgStudioTitle">Orqa fon studiyasi</span></h2>
+      <button class="ghost sm" onclick="closeModal('bgModal')">✕</button>
+    </div>
+    <p class="sub" style="margin-top:6px" data-i="bgStudioSub">Tayyor rasm/animatsiya tanlang, havola kiriting yoki qurilmadan rasm yuklang.</p>
+
+    <div class="bg-grid" id="bgPresets"></div>
+
+    <label class="small" data-i="bgUrlLabel">Rasm havolasi (URL):</label>
+    <div style="display:flex;gap:8px">
+      <input type="url" id="bgUrlInput" placeholder="https://images.unsplash.com/..." style="margin:4px 0">
+      <button class="sm" onclick="applyCustomUrl()" style="margin:4px 0" data-i="apply">Qo‘llash</button>
+    </div>
+
+    <label class="upload-btn">
+      📁 <span data-i="uploadImg">Kompyuter / telefondan rasm yuklash</span>
+      <input type="file" accept="image/*" hidden onchange="uploadBgFile(event)">
+    </label>
+
+    <div class="slider-row">
+      <div class="slider-box">
+        <label><span data-i="dimLabel">Qoraytirish (o‘qish qulayligi)</span> <b id="dimVal">42%</b></label>
+        <input type="range" id="dimRange" min="15" max="85" value="42" oninput="updateBgEffects()">
+      </div>
+      <div class="slider-box">
+        <label><span data-i="blurLabel">Xiralashtirish (Blur)</span> <b id="blurVal">0px</b></label>
+        <input type="range" id="blurRange" min="0" max="16" value="0" oninput="updateBgEffects()">
+      </div>
+    </div>
+
+    <div class="actions" style="justify-content:space-between">
+      <button class="ghost sm" onclick="resetBg()" data-i="resetBg">Standart fonga qaytish</button>
+      <button class="green sm" onclick="closeModal('bgModal')" data-i="done">Tayyor</button>
+    </div>
+  </div>
+</div>
+
+<!-- Kurs Tafsilotlari Modali -->
+<div class="modal" id="courseModal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 id="cModalTitle" style="margin:0">HTML</h2>
+      <button class="ghost sm" onclick="closeModal('courseModal')">✕</button>
+    </div>
+    <p id="cModalDesc" class="sub" style="margin-top:8px"></p>
+    <ul id="cModalTopics" style="padding-left:20px;color:#dbe6ff;margin:12px 0"></ul>
+    <div class="small">Namuna kod:</div>
+    <pre class="code-snippet" id="cModalCode"></pre>
+    <div class="actions">
+      <button class="green" onclick="tryCourseInLab()" data-i="tryInLab">⚡ Laboratoriyada sinash</button>
+      <button class="ghost" onclick="closeModal('courseModal')" data-i="cancel">Yopish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 1. Orqa fon shablonlari
+const bgTemplates = [
+  { name: 'Standart Tungi', css: 'radial-gradient(900px 500px at 5% -10%,#263b70 0,transparent 60%),radial-gradient(700px 450px at 95% 10%,#154745 0,transparent 55%)' },
+  { name: '✨ Jonli Yulduzlar', css: 'radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%)', stars: true },
+  { name: 'Kiber Kod', css: 'url("https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1600&q=80")' },
+  { name: 'Galaktika', css: 'url("https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1600&q=80")' },
+  { name: 'Neon Texno', css: 'url("https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1600&q=80")' },
+  { name: 'Tungi Tog‘lar', css: 'url("https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1600&q=80")' },
+  { name: 'Okean Tubi', css: 'url("https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1600&q=80")' },
+  { name: 'Kiber To‘r', css: 'linear-gradient(rgba(124,145,255,0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(124,145,255,0.09) 1px, transparent 1px), radial-gradient(circle at 50% 0%, #1d2d58, #080d1b)', grid: true }
+];
+
+function renderBgPresets() {
+  const savedBg = localStorage.getItem('pro_bg_css') || bgTemplates[0].css;
+  document.getElementById('bgPresets').innerHTML = bgTemplates.map((t, idx) => `
+    <div class="bg-preset ${savedBg === t.css ? 'active' : ''}"
+         style="background-image:${t.css};${t.grid?'background-size:26px 26px,26px 26px,cover':''}"
+         onclick="selectPreset(${idx})">${t.name}</div>
+  `).join('');
+}
+
+function applyBgCss(cssValue, isGrid = false, isStars = false) {
+  const layer = document.getElementById('bgLayer');
+  const starCanvas = document.getElementById('starCanvas');
+  document.documentElement.style.setProperty('--bg-image', cssValue);
+  layer.style.backgroundSize = isGrid ? '26px 26px, 26px 26px, cover' : 'cover';
+  starCanvas.style.opacity = isStars ? '1' : '0';
+  localStorage.setItem('pro_bg_css', cssValue);
+  localStorage.setItem('pro_bg_grid', isGrid ? '1' : '0');
+  localStorage.setItem('pro_bg_stars', isStars ? '1' : '0');
+  renderBgPresets();
+}
+
+function selectPreset(idx) {
+  const t = bgTemplates[idx];
+  applyBgCss(t.css, !!t.grid, !!t.stars);
+  addXP(5);
+}
+
+function applyCustomUrl() {
+  const url = document.getElementById('bgUrlInput').value.trim();
+  if (!url) return alert('Rasm havolasini kiriting!');
+  applyBgCss(`url("${url.replace(/"/g, '%22')}")`, false, false);
+  addXP(10);
+}
+
+function uploadBgFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      applyBgCss(`url("${ev.target.result}")`, false, false);
+      addXP(10);
+    } catch (err) {
+      alert('Rasm hajmi juda katta, kichikroq rasm tanlang.');
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function updateBgEffects() {
+  const dim = document.getElementById('dimRange').value;
+  const blur = document.getElementById('blurRange').value;
+  document.getElementById('dimVal').textContent = dim + '%';
+  document.getElementById('blurVal').textContent = blur + 'px';
+  document.documentElement.style.setProperty('--bg-dim', (dim / 100).toFixed(2));
+  document.documentElement.style.setProperty('--bg-blur', blur + 'px');
+  localStorage.setItem('pro_bg_dim', dim);
+  localStorage.setItem('pro_bg_blur', blur);
+}
+
+function resetBg() {
+  document.getElementById('dimRange').value = 42;
+  document.getElementById('blurRange').value = 0;
+  updateBgEffects();
+  selectPreset(0);
+}
+
+(function initStars(){
+  const c = document.getElementById('starCanvas');
+  const ctx = c.getContext('2d');
+  let w, h, stars = [];
+  function resize(){
+    w = c.width = window.innerWidth;
+    h = c.height = window.innerHeight;
+    stars = Array.from({length: 95}, () => ({
+      x: Math.random()*w, y: Math.random()*h,
+      r: Math.random()*1.8 + 0.4, s: Math.random()*0.4 + 0.15
+    }));
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = 'rgba(220,235,255,0.85)';
+    stars.forEach(st => {
+      st.y -= st.s;
+      if(st.y < 0) { st.y = h; st.x = Math.random()*w; }
+      ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI*2); ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// 2. Kurslar
+const coursesData = [
+  {
+    id:'html', ico:'🌐', title:'HTML5', level:'01 / 06',
+    desc:'Veb-sahifaning skeleti, semantik teglar, formalar va media elementlari.',
+    topics:['<!DOCTYPE html> va asosiy tuzilma','Sarlavhalar (h1-h6), havolalar va rasmlar','Semantik teglar: header, main, section, footer','Formalar: input, button, select'],
+    sample:`<!doctype html>\n<html><body style="font-family:sans-serif;padding:24px">\n  <h1>Salom, HTML5!</h1>\n  <p>Bu mening semantik veb-sahifam.</p>\n  <button onclick="console.log('Tugma bosildi!')">Konsolga yozish</button>\n</body></html>`
+  },
+  {
+    id:'css', ico:'🎨', title:'CSS3 & Dizayn', level:'02 / 06',
+    desc:'Zamonaviy ranglar, Flexbox, Grid maketlar va Glassmorphism effektlari.',
+    topics:['Ranglar, shriftlar va Gradientlar','Flexbox va CSS Grid joylashuvi','Hover animatsiyalar va Transition','Media Queries (telefonlarga moslashuv)'],
+    sample:`<!doctype html>\n<html><head><style>\nbody{display:grid;place-items:center;height:85vh;background:#0f172a;color:#fff;font-family:sans-serif}\n.box{padding:26px;border-radius:16px;background:linear-gradient(135deg,#6366f1,#14b8a6);box-shadow:0 15px 30px #0006}\n</style></head><body><div class="box"><h2>CSS Grid & Gradient</h2><p>Chiroyli dizayn yaratish oson!</p></div></body></html>`
+  },
+  {
+    id:'js', ico:'⚡', title:'JavaScript', level:'03 / 06',
+    desc:'Saytga jon kiritish, hodisalar (events), DOM boshqaruvi va mantiq.',
+    topics:['O‘zgaruvchilar (let, const) va funksiyalar','DOM elementlarini o‘zgartirish','Tugma bosilishi va hodisalar','LocalStorage bilan ma’lumot saqlash'],
+    sample:`<!doctype html>\n<html><body style="font-family:sans-serif;text-align:center;padding:30px">\n  <h2 id="count">0</h2>\n  <button onclick="let el=document.getElementById('count'); el.textContent++; console.log('Yangi qiymat:', el.textContent)">+1 Qo‘shish</button>\n</body></html>`
+  },
+  {
+    id:'py', ico:'🐍', title:'Python (Sariq Dev)', level:'04 / 06',
+    desc:'Sodda sintaksis, algoritmlar, OOP va Sariq dev darslari asosida.',
+    topics:['O‘zgaruvchilar va ma’lumot turlari (str, int, list)','Shart operatorlari (if / elif / else)','for va while sikllari','Klass va Obyektlar (OOP)'],
+    sample:`<!doctype html>\n<html><body style="font-family:monospace;background:#111;color:#fbbf24;padding:20px">\n<h3># Sariq Dev Python mashqi: for n in range(1, 6)</h3>\n<script>for(let i=1;i<=5;i++){ console.log(i + ' ning kvadrati = ' + i*i); document.write(i + ' ning kvadrati = ' + (i*i) + '<br>'); }<\/script>\n</body></html>`
+  },
+  {
+    id:'cpp', ico:'💻', title:'C++', level:'05 / 06',
+    desc:'Tezkor algoritmlar, xotira boshqaruvi va olimpiada dasturlashi.',
+    topics:['cout / cin kirish-chiqish oqimlari','Massivlar va ko‘rsatkichlar (Pointers)','Funksiyalar va rekursiya','STL kutubxonasi (vector, sort)'],
+    sample:`<!doctype html>\n<html><body style="font-family:monospace;background:#0b132b;color:#6fffe9;padding:20px">\n<h3>#include &lt;iostream&gt;</h3>\n<p>int main() { std::cout &lt;&lt; "Salom, C++!"; return 0; }</p>\n</body></html>`
+  },
+  {
+    id:'project', ico:'🚀', title:'Amaliy Loyiha', level:'PROJECT',
+    desc:'O‘rgangan barcha bilimlaringizni birlashtirib mini-ilova yarating.',
+    topics:['Shaxsiy portfolio sahifasi','Interaktiv kalkulyator','Vazifalar ro‘yxati (To-Do App)','GitHub Pages’ga saytni joylash'],
+    sample:`<!doctype html>\n<html><head><style>body{font-family:sans-serif;padding:20px;background:#f8fafc}li{margin:6px 0}</style></head>\n<body><h3>Mening Vazifalarim</h3><input id="t"><button onclick="ul.innerHTML+='<li>'+t.value+'</li>';console.log('Qo‘shildi:',t.value);t.value=''">Qo‘shish</button><ul id="ul"><li>Python o‘rganish</li></ul></body></html>`
+  }
+];
+
+let selectedCourse = null;
+function renderCourses() {
+  document.getElementById('courseGrid').innerHTML = coursesData.map((c, i) => `
+    <article class="course" onclick="openCourse(${i})">
+      <div class="ico">${c.ico}</div>
+      <h3>${c.title}</h3>
+      <p>${c.desc}</p>
+      <div class="course-foot">
+        <span class="pill">Batafsil →</span>
+        <span class="small">${c.level}</span>
+      </div>
+    </article>
+  `).join('');
+}
+
+function openCourse(idx) {
+  selectedCourse = coursesData[idx];
+  document.getElementById('cModalTitle').textContent = selectedCourse.ico + ' ' + selectedCourse.title;
+  document.getElementById('cModalDesc').textContent = selectedCourse.desc;
+  document.getElementById('cModalTopics').innerHTML = selectedCourse.topics.map(t => `<li>${t}</li>`).join('');
+  document.getElementById('cModalCode').textContent = selectedCourse.sample;
+  document.getElementById('courseModal').classList.add('open');
+  addXP(5);
+}
+
+function tryCourseInLab() {
+  if (!selectedCourse) return;
+  document.getElementById('code').value = selectedCourse.sample;
+  runCode();
+  closeModal('courseModal');
+  document.getElementById('lab').scrollIntoView({behavior:'smooth'});
+}
+
+// 3. Video darslar (Sariq Dev + O'zbekcha + Inglizcha)
+const videoData = [
+  // Sariq Dev Python darslari
+  { lang:'uz', author:'sariq', title:'#00 Python Darslari | mohirdev.uz bilan tanishuv', id:'nitlLnbp7ak', desc:'Sariq dev (Anvar Narzullayev) — Python kursiga kirish va rejalar' },
+  { lang:'uz', author:'sariq', title:'#01 Python Darslari | Brauzerda kod yozish (Repl.it)', id:'fTaLQKNuOXU', desc:'Sariq dev — Dastur o‘rnatmasdan brauzerda Python kod yozish' },
+  { lang:'uz', author:'sariq', title:'#02 Python Darslari | Birinchi Dasturimiz', id:'dguiNk8eHPY', desc:'Sariq dev — print() funksiyasi va arifmetik amallar' },
+  { lang:'uz', author:'sariq', title:'#09 Python Darslari | for tsikli bilan tanishamiz', id:'982dbRh0Efg', desc:'Sariq dev — Takrorlanuvchi amallar va for sikli' },
+  { lang:'uz', author:'sariq', title:'#11 Python Darslari | if-elif-else shartlari', id:'PQTJT44_5L8', desc:'Sariq dev — Tarmoqlanuvchi algoritmlar va mantiqiy shartlar' },
+  { lang:'uz', author:'sariq', title:'#28 Python Darslari | Klass va Obyekt (OOP)', id:'Mi0GzaBguEQ', desc:'Sariq dev — Obyektga yo‘naltirilgan dasturlash asoslari' },
+
+  // Boshqa O'zbekcha darslar
+  { lang:'uz', author:'uz', title:'HTML 1-dars: Sarlavha teglari h1–h6 | Frontend kursi 0 dan', id:'V81-iw4lVdk', desc:'Aidevix — O‘zbek tilida HTML asoslari va teglar bilan ishlash' },
+  { lang:'uz', author:'uz', title:'CSS ni o‘rganamiz — 1-qism (O‘zbek tilida)', id:'uUULF8ikQoY', desc:'Saidbek Arislonov — Veb-sahifaga rang va dizayn berish' },
+  { lang:'uz', author:'uz', title:'JavaScript to‘liq amaliy kurs (O‘zbek tilida)', id:'Teng_nQncpg', desc:'Samar Badriddinov — Noldan amaliy loyihalargacha JavaScript' },
+  { lang:'uz', author:'uz', title:'JavaScript 1-dars: Kirish va asoslar (O‘zbek tilida)', id:'zZFXvdQlxco', desc:'Yusuf Tolibov — Boshlovchilar uchun sodda JavaScript darsi' },
+  { lang:'uz', author:'uz', title:'Python dasturlash tili — 1-dastur (O‘zbek tilida)', id:'fj_GLU344bQ', desc:'Botir Ziyatov — Python sintaksisi va birinchi dastur' },
+  { lang:'uz', author:'uz', title:'C++ kursi 0 dan — 1-dars (O‘zbek tilida)', id:'uIugh-JOkeE', desc:'U-ENTER Innovation Center — C++ ga kirish va dasturlash' },
+
+  // Inglizcha darslar
+  { lang:'en', author:'en', title:'HTML Tutorial for Beginners — Crash Course', id:'qz0aGYrrlhU', desc:'Programming with Mosh — HTML asoslari (EN)' },
+  { lang:'en', author:'en', title:'Learn CSS in 20 Minutes', id:'1PnVor36_40', desc:'Web Dev Simplified — Tezkor CSS qo‘llanma (EN)' },
+  { lang:'en', author:'en', title:'JavaScript Tutorial for Beginners', id:'W6NZfCO5SIk', desc:'Programming with Mosh — JavaScript asoslari (EN)' },
+  { lang:'en', author:'en', title:'Python Full Course for Beginners', id:'rfscVS0vtbw', desc:'freeCodeCamp — Python to‘liq kurs (EN)' },
+  { lang:'en', author:'en', title:'C++ Tutorial for Beginners', id:'vLnPwxZdW4Y', desc:'freeCodeCamp — C++ to‘liq kurs (EN)' }
+];
+
+function renderVideos(filter = 'sariq') {
+  ['tabSariq','tabUz','tabEn','tabAll'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.classList.remove('active', 'sariq-active');
+  });
+  if (filter === 'sariq') document.getElementById('tabSariq').classList.add('sariq-active');
+  else if (filter === 'uz') document.getElementById('tabUz').classList.add('active');
+  else if (filter === 'en') document.getElementById('tabEn').classList.add('active');
+  else document.getElementById('tabAll').classList.add('active');
+
+  let list = videoData;
+  if (filter === 'sariq') list = videoData.filter(v => v.author === 'sariq');
+  else if (filter === 'uz') list = videoData.filter(v => v.lang === 'uz');
+  else if (filter === 'en') list = videoData.filter(v => v.lang === 'en');
+
+  document.getElementById('videoGrid').innerHTML = list.map(v => `
+    <article class="lesson">
+      <iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${v.id}" title="${v.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      <div class="lesson-info">
+        <div>
+          <h3>${v.title}</h3>
+          <p>${v.desc}</p>
+        </div>
+        <div class="lesson-foot">
+          ${v.author === 'sariq'
+            ? '<span class="badge-sariq">🟡 Sariq dev</span>'
+            : (v.lang === 'uz' ? '<span class="badge-uz">🇺🇿 O‘zbekcha</span>' : '<span class="badge-uz">🌍 English</span>')}
+          <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">YouTube’da ochish ↗</a>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+// 4. Kod Laboratoriyasi + Konsol
+const examples = {
+  starter: `<!doctype html>
+<html>
+<head><style>
+body{font-family:Arial;text-align:center;padding:24px;background:#f2f5ff}
+h1{color:#536dfe}
+button{padding:11px 16px;border:0;border-radius:9px;background:#536dfe;color:white;cursor:pointer}
+</style></head>
+<body>
+  <h1>Salom, dasturchi!</h1>
+  <p>Tugmani bosing va pastdagi Konsol oynasiga qarang.</p>
+  <button onclick="console.log('Salom! Kod muvaffaqiyatli ishladi ✓')">Konsolga yozish</button>
+  <script>console.log('Sahifa yuklandi!');<\/script>
+</body></html>`,
+  card: `<!doctype html>
+<html><head><style>
+body{font-family:Arial;background:#edf1ff;display:grid;place-items:center;min-height:85vh}
+.card{background:white;padding:24px;border-radius:18px;text-align:center;box-shadow:0 10px 35px #22335522}
+.avatar{font-size:42px}h2{color:#465fda;margin:8px 0}
+</style></head><body><div class="card"><div class="avatar">👨‍💻</div><h2>Mening profilim</h2><p>Men dasturlashni o‘rganyapman!</p></div></body></html>`,
+  button: `<!doctype html>
+<html><head><style>
+body{font-family:Arial;display:grid;place-items:center;min-height:85vh;background:#10182b}
+button{padding:15px 24px;border:0;border-radius:12px;background:linear-gradient(90deg,#657dff,#37d6b0);color:white;font-size:17px;cursor:pointer;transition:.2s}
+button:hover{transform:scale(1.08);box-shadow:0 8px 25px #657dff66}
+</style></head><body><button onclick="this.textContent='Ajoyib! Kod ishladi ✓';console.log('Tugma faollashdi')">Meni bosing</button></body></html>`,
+  calc: `<!doctype html>
+<html><head><style>
+body{font-family:sans-serif;display:grid;place-items:center;min-height:85vh;background:#0f172a;color:white}
+.box{background:#1e293b;padding:18px;border-radius:14px;text-align:center}
+input{width:65px;padding:7px;border-radius:8px;border:0;text-align:center}
+button{padding:7px 14px;border-radius:8px;border:0;background:#38bdf8;font-weight:bold;cursor:pointer}
+</style></head><body><div class="box"><h3>Mini Kalkulyator</h3>
+<input id="a" type="number" value="12"> + <input id="b" type="number" value="8">
+<button onclick="let s=Number(a.value)+Number(b.value);res.textContent=s;console.log('Natija:',s)">=</button>
+<h2 id="res">20</h2></div></body></html>`,
+  loop: `<!doctype html>
+<html><body style="font-family:sans-serif;padding:20px">
+<h3>JavaScript sikl natijalari konsolda 👇</h3>
+<script>
+for(let i = 1; i <= 5; i++) {
+  console.log("Qadam #" + i + " -> kvadrat: " + (i * i));
+}
+<\/script>
+</body></html>`
+};
+
+document.getElementById('code').value = examples.starter;
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'lab_log') {
+    const out = document.getElementById('consoleOut');
+    const line = document.createElement('div');
+    line.style.color = e.data.level === 'error' ? '#ff7b7b' : '#7ee787';
+    line.textContent = '> ' + e.data.msg;
+    out.appendChild(line);
+    out.scrollTop = out.scrollHeight;
+  }
+});
+
+function runCode() {
+  document.getElementById('consoleOut').innerHTML = '';
+  const hook = `<script>
+    (function(){
+      const send = (lvl, args) => parent.postMessage({type:'lab_log', level:lvl, msg: Array.from(args).join(' ')}, '*');
+      console.log = function(){ send('log', arguments); };
+      console.error = function(){ send('error', arguments); };
+      window.onerror = function(m){ send('error', [m]); };
+    })();
+  <\/script>`;
+  document.getElementById('output').srcdoc = hook + document.getElementById('code').value;
+}
+function loadExample() {
+  document.getElementById('code').value = examples[document.getElementById('example').value];
+  runCode();
+}
+function copyCode() {
+  navigator.clipboard.writeText(document.getElementById('code').value);
+  alert('Kod nusxalandi!');
+}
+function downloadCode() {
+  const blob = new Blob([document.getElementById('code').value], {type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mening_sahifam.html';
+  a.click();
+  addXP(15);
+}
+
+// 5. 5 savolli Test
+const quizQuestions = [
+  {q:'1. HTML nimaga xizmat qiladi?', opts:['Sayt tuzilmasini yaratishga','Faqat rasm chizishga','Kompyuterni o‘chirishga'], ans:0},
+  {q:'2. Sahifaga rang va chiroyli dizayn berish uchun qaysi texnologiya ishlatiladi?', opts:['Python','CSS','C++'], ans:1},
+  {q:'3. Tugma bosilganda biror amal bajarilishi uchun nima kerak?', opts:['JavaScript','Faqat HTML','SQL'], ans:0},
+  {q:'4. Python’da ekranga matn chiqarish funksiyasi qaysi?', opts:['echo()','print()','console.log()'], ans:1},
+  {q:'5. Ma’lumotlarni brauzerda saqlab qolish uchun nima ishlatiladi?', opts:['localStorage','background-color','margin'], ans:0}
+];
+let curQ = 0, score = 0, answered = false;
+
+function renderQuestion() {
+  const item = quizQuestions[curQ];
+  document.getElementById('quizCounter').textContent = `Savol ${curQ + 1} / ${quizQuestions.length}`;
+  document.getElementById('qText').textContent = item.q;
+  document.getElementById('qOpts').innerHTML = item.opts.map((o, i) => `
+    <label class="opt-label"><input type="radio" name="qopt" value="${i}"> <span>${o}</span></label>
+  `).join('');
+  document.getElementById('quizResult').textContent = '';
+  document.getElementById('nextQBtn').style.display = 'none';
+  document.getElementById('checkQBtn').style.display = 'inline-block';
+  answered = false;
+}
+
+function checkAnswer() {
+  if (answered) return;
+  const sel = document.querySelector('input[name="qopt"]:checked');
+  const res = document.getElementById('quizResult');
+  if (!sel) { res.textContent = 'Avval javob variantini tanlang!'; return; }
+  answered = true;
+  if (Number(sel.value) === quizQuestions[curQ].ans) {
+    score++;
+    res.style.color = '#37d6b0';
+    res.textContent = '✓ To‘g‘ri javob! (+10 XP)';
+    addXP(10);
+  } else {
+    res.style.color = '#ff7b7b';
+    res.textContent = '✕ Noto‘g‘ri. To‘g‘ri javob: ' + quizQuestions[curQ].opts[quizQuestions[curQ].ans];
+  }
+  document.getElementById('quizScoreStat').textContent = `${score}/${quizQuestions.length}`;
+  document.getElementById('checkQBtn').style.display = 'none';
+  document.getElementById('nextQBtn').style.display = 'inline-block';
+  document.getElementById('nextQBtn').textContent = curQ < quizQuestions.length - 1 ? 'Keyingi savol →' : 'Testni qayta boshlash ↻';
+}
+
+function nextQuestion() {
+  if (curQ < quizQuestions.length - 1) curQ++;
+  else { curQ = 0; score = 0; }
+  renderQuestion();
+}
+
+// 6. Qaydlar va Sertifikat Generatori
+function saveNotes() {
+  localStorage.setItem('learn_notes', document.getElementById('userNotes').value);
+  const st = document.getElementById('noteSavedStatus');
+  st.textContent = 'Saqlanmoqda...';
+  setTimeout(() => st.textContent = 'Saqlandi ✓', 400);
+}
+
+function downloadCertificate() {
+  const name = localStorage.getItem('learn_name') || 'Talaba';
+  const canvas = document.createElement('canvas');
+  canvas.width = 1000; canvas.height = 650;
+  const ctx = canvas.getContext('2d');
+
+  const grad = ctx.createLinearGradient(0, 0, 1000, 650);
+  grad.addColorStop(0, '#090f22'); grad.addColorStop(1, '#172544');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, 1000, 650);
+
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 8;
+  ctx.strokeRect(30, 30, 940, 590);
+  ctx.lineWidth = 2; ctx.strokeRect(45, 45, 910, 560);
+
+  ctx.fillStyle = '#37d6b0'; ctx.font = 'bold 20px Arial'; ctx.textAlign = 'center';
+  ctx.fillText('DASTURLASHNI O‘RGAN — PRO STUDIO', 500, 115);
+
+  ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 48px Georgia';
+  ctx.fillText('SERTIFIKAT', 500, 185);
+
+  ctx.fillStyle = '#cbd5e1'; ctx.font = '22px Arial';
+  ctx.fillText('Ushbu sertifikat egasi:', 500, 250);
+
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 46px Arial';
+  ctx.fillText(name.toUpperCase(), 500, 325);
+
+  ctx.fillStyle = '#94a3b8'; ctx.font = '21px Arial';
+  ctx.fillText('Python, HTML5, CSS3 va JavaScript asoslari bo‘yicha', 500, 400);
+  ctx.fillText('amaliy mashg‘ulotlarni muvaffaqiyatli tamomlagani uchun taqdim etildi.', 500, 435);
+
+  ctx.fillStyle = '#37d6b0'; ctx.font = 'bold 18px Arial';
+  ctx.fillText('Sana: ' + new Date().toLocaleDateString('uz-UZ') + '   |   Daraja: ' + document.getElementById('levelBadge').textContent, 500, 535);
+
+  const link = document.createElement('a');
+  link.download = `Sertifikat_${name.replace(/\s+/g,'_')}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  addXP(25);
+}
+
+// 7. XP va Profil
+let xp = Number(localStorage.getItem('learn_xp') || 15);
+function addXP(pts) {
+  xp += pts;
+  localStorage.setItem('learn_xp', xp);
+  const lvl = Math.floor(xp / 100) + 1;
+  document.getElementById('levelBadge').textContent = `LVL ${lvl} · ${xp} XP`;
+  document.getElementById('xpFill').style.width = (xp % 100) + '%';
+}
+
+function openLogin() {
+  document.getElementById('modalName').value = localStorage.getItem('learn_name') || '';
+  document.getElementById('loginModal').classList.add('open');
+}
+function openBgModal() {
+  renderBgPresets();
+  document.getElementById('bgModal').classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+function saveLogin() {
+  const n = document.getElementById('modalName').value.trim();
+  if (!n) return alert('Ismingizni kiriting');
+  localStorage.setItem('learn_name', n);
+  document.getElementById('userName').value = n;
+  document.getElementById('certUserName').textContent = n;
+  document.getElementById('welcome').textContent = `Xush kelibsiz, ${n}! Bugun nimani o‘rganamiz?`;
+  document.getElementById('loginBtn').textContent = 'Profil';
+  closeModal('loginModal');
+  addXP(10);
+}
+
+// 8. Tillar lug‘ati
+const dict = {
+  uz:{navCourses:'Kurslar',navVideos:'Video darslar',navLab:'Kod laboratoriyasi',navQuiz:'Test',navExtra:'Sertifikat & Qaydlar',bgBtn:'Fon',login:'Kirish',kicker:'Noldan professional darajagacha',heroTitle:'G‘oyangizni <span class="grad">kodga</span> aylantiring.',heroText:'Dasturlashni Sariq dev va o‘zbek/ingliz tilidagi video darslar orqali bosqichma-bosqich o‘rganing. Jonli kod konsoli, testlar va sertifikat — barchasi bir joyda.',start:'O‘rganishni boshlash →',changeBg:'Fon tanlash',dashboard:'O‘quv paneli',statCourses:'Yo‘nalish',statVideos:'Video dars (Sariq Dev + UZ/EN)',statQuiz:'Test natijasi',statPractice:'Konsol + Sertifikat',path:'O‘quv yo‘nalishlari',coursesTitle:'Kursni tanlang (bosing)',coursesSub:'Istalgan yo‘nalish ustiga bosing — dars rejasi va tayyor kod ochiladi.',watch:'Ko‘rib, takrorlab o‘rganing',videosTitle:'Video darslar (Sariq Dev & O‘zbekcha)',videosSub:'Sariq dev Python darslari yoki boshqa o‘zbek/ingliz darslarini tanlang.',practiceKicker:'O‘zingiz sinab ko‘ring',labTitle:'Kod laboratoriyasi & Konsol',labSub:'HTML, CSS va JavaScript yozing — natija va console.log() pastda ko‘rinadi.',autoRun:'Avto-ishga tushirish',codeEditor:'Kod muharriri',run:'▶ Ishga tushirish',copy:'📋 Nusxalash',download:'⬇ Yuklab olish',reset:'Tiklash',preview:'Natija oynasi',check:'Bilimingizni tekshiring',quizTitle:'Interaktiv test (5 savol)',checkBtn:'Javobni tekshirish',nextQ:'Keyingi savol →',footer:'Bilim — kelajak sari eng yaxshi sarmoya.'},
+  en:{navCourses:'Courses',navVideos:'Video lessons',navLab:'Code lab',navQuiz:'Quiz',navExtra:'Certificate & Notes',bgBtn:'Theme',login:'Login',kicker:'From beginner to pro',heroTitle:'Turn your ideas into <span class="grad">code</span>.',heroText:'Learn programming step by step with Sariq Dev, Uzbek and English lessons, live console, quizzes and certificate.',start:'Start learning →',changeBg:'Change background',dashboard:'Learning dashboard',statCourses:'Tracks',statVideos:'Videos (Sariq Dev + UZ/EN)',statQuiz:'Quiz score',statPractice:'Console + Cert',path:'Learning paths',coursesTitle:'Choose a course (click)',coursesSub:'Click any card to inspect the syllabus and sample code.',watch:'Watch and practice',videosTitle:'Video lessons (Sariq Dev & Uzbek)',videosSub:'Switch between Sariq Dev, Uzbek, and English video tutorials.',practiceKicker:'Try it yourself',labTitle:'Code lab & Console',labSub:'Write HTML, CSS and JS — preview and console logs appear live.',autoRun:'Auto-run',codeEditor:'Code editor',run:'▶ Run code',copy:'📋 Copy',download:'⬇ Download',reset:'Reset',preview:'Live preview',check:'Test your knowledge',quizTitle:'Interactive quiz (5 questions)',checkBtn:'Check answer',nextQ:'Next question →',footer:'Knowledge is an investment in your future.'},
+  ru:{navCourses:'Курсы',navVideos:'Видео уроки',navLab:'Лаборатория',navQuiz:'Тест',navExtra:'Сертификат и Заметки',bgBtn:'Фон',login:'Войти',kicker:'От новичка до профессионала',heroTitle:'Превратите идеи в <span class="grad">код</span>.',heroText:'Изучайте программирование по урокам Sariq Dev на узбекском и английском языках, с живой консолью и сертификатом.',start:'Начать обучение →',changeBg:'Выбрать фон',dashboard:'Учебная панель',statCourses:'Направлений',statVideos:'Видео (Sariq Dev + UZ/EN)',statQuiz:'Результат теста',statPractice:'Консоль + Сертификат',path:'Направления обучения',coursesTitle:'Выберите курс (нажмите)',coursesSub:'Нажмите на карточку, чтобы открыть программу и пример кода.',watch:'Смотрите и повторяйте',videosTitle:'Видео уроки (Sariq Dev и Узбекский)',videosSub:'Выберите удобный раздел видеоуроков.',practiceKicker:'Попробуйте сами',labTitle:'Лаборатория и Консоль',labSub:'Пишите HTML, CSS и JS — результат и console.log() видны сразу.',autoRun:'Автозапуск',codeEditor:'Редактор кода',run:'▶ Запустить',copy:'📋 Копировать',download:'⬇ Скачать',reset:'Сбросить',preview:'Результат',check:'Проверьте знания',quizTitle:'Интерактивный тест (5 вопросов)',checkBtn:'Проверить ответ',nextQ:'Следующий вопрос →',footer:'Знания — лучшая инвестиция в будущее.'}
+};
+
+function changeLanguage() {
+  const d = dict[document.getElementById('language').value];
+  document.querySelectorAll('[data-i]').forEach(el => {
+    const k = el.dataset.i;
+    if (d[k]) el.innerHTML = d[k];
+  });
+}
+
+(function init() {
+  const savedBg = localStorage.getItem('pro_bg_css');
+  const isGrid = localStorage.getItem('pro_bg_grid') === '1';
+  const isStars = localStorage.getItem('pro_bg_stars') === '1';
+  if (savedBg) applyBgCss(savedBg, isGrid, isStars);
+
+  const savedDim = localStorage.getItem('pro_bg_dim');
+  const savedBlur = localStorage.getItem('pro_bg_blur');
+  if (savedDim) document.getElementById('dimRange').value = savedDim;
+  if (savedBlur) document.getElementById('blurRange').value = savedBlur;
+  updateBgEffects();
+
+  const oldName = localStorage.getItem('learn_name');
+  if (oldName) {
+    document.getElementById('userName').value = oldName;
+    document.getElementById('certUserName').textContent = oldName;
+    document.getElementById('welcome').textContent = `Xush kelibsiz, ${oldName}! Bugun nimani o‘rganamiz?`;
+    document.getElementById('loginBtn').textContent = 'Profil';
+  }
+
+  const savedNotes = localStorage.getItem('learn_notes');
+  if (savedNotes) document.getElementById('userNotes').value = savedNotes;
+
+  addXP(0);
+  renderCourses();
+  renderVideos('sariq');
+  renderQuestion();
+  runCode();
+})();
+</script>
+</body>
+</html>
